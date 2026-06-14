@@ -1,0 +1,29 @@
+{
+  "name": "ItalianStocks",
+  "description": "Italian stock market analysis tool with Python Flask backend and React frontend",
+  "commands": {
+    "dev": {
+      "description": "Avvia backend Flask + frontend Vite insieme",
+      "command": "./scripts/dev.sh"
+    },
+    "backend": {
+      "description": "Avvia solo il backend Flask",
+      "command": "uv run python server_yfinance.py",
+      "workdir": "."
+    },
+    "frontend": {
+      "description": "Avvia solo il frontend Vite",
+      "command": "npm run dev"
+    },
+    "db-import": {
+      "description": "Importa il file Excel nel database segnali",
+      "command": "uv run python scripts/import_excel.py"
+    }
+  },
+  "skills": [
+    {
+      "name": "markov-hedge-fund-method",
+      "description": "Markov regime model per ticker Italiani"
+    }
+  ]
+}

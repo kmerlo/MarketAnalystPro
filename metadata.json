@@ -1,0 +1,6 @@
+{
+  "name": "MarketAnalyst Pro_v2",
+  "description": "Professional financial data analysis tool for importing Excel/CSV stock portfolios. Features multi-sheet detection, automated parsing of technical indicators, and interactive visualization of market trends.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

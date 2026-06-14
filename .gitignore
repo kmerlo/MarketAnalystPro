@@ -1,0 +1,47 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+.venv_*
+uv.lock
+
+# Environment
+.env
+.env.local
+
+# Python gspread credentials (sensitive)
+*google*.json
+*credential*.json
+
+# Auto-generated runtime DBs
+options_data.db
+
+# OS
+.DS_Store
+Thumbs.db

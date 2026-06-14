@@ -1,0 +1,20 @@
+[project]
+name = "italianstocks"
+version = "0.1.0"
+description = "Italian stock market analysis tool"
+requires-python = ">=3.12, <3.14"
+dependencies = [
+    "flask>=3.0",
+    "flask-cors>=4.0",
+    "yfinance>=0.2",
+    "pandas>=2.0",
+    "numpy>=1.26",
+    "pandas-ta>=0.3",
+    "openpyxl>=3.1",
+    "requests>=2.31",
+    "gspread>=6.0",
+    "google-auth>=2.29",
+]
+
+[tool.uv]
+dev-dependencies = []

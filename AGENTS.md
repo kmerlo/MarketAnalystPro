@@ -93,11 +93,13 @@ Tutti nel file `server_yfinance.py`. La conversione da TA-Lib a pandas_ta è sta
 
 ## Database
 
-**`tickersDb.db`**: Una tabella per ticker con colonne (Date, Open, High, Low, Close, Adj Close, Volume). Chiave primaria Date.
+I database sono creati automaticamente dal codice (non serve copiarli su un nuovo PC).
 
-**`dati_segnali.db`**: Tabella `segnali_storici` con colonna DataSheet. I segnali vengono importati da Excel tramite `/upload_excel`.
+**`tickersDb.db`**: Una tabella per ticker con colonne (Date, Open, High, Low, Close, Adj Close, Volume). Chiave primaria Date. Struttura creata da `init_ticker_table()` (`server_yfinance.py:67`). Dati scaricati da yfinance via `/update_database`.
 
-**`options_data.db`**: Tabella `options_chains` per cache delle opzioni.
+**`dati_segnali.db`**: Tabella `segnali_storici` creata da pandas `to_sql` su `/upload_excel`. La struttura (colonne) dipende dal file Excel importato. I segnali vengono importati da Excel tramite `/upload_excel`.
+
+**`options_data.db`**: Tabella `options_chains` creata da `init_options_db()` (`server_yfinance.py:32`). Non usato dal frontend (dead code).
 
 ## API Settings (frontend)
 

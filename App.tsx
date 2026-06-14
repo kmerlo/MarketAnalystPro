@@ -7,7 +7,7 @@ import { Dashboard } from './components/Dashboard';
 import { parseExcelFile, parseSheetData, mapRawRowToStockData } from './utils/parser';
 import { recalculateStockPosition } from './utils/finance';
 import { StockData, AppState, CommissionSettings, IndicatorConfig, NotificationSettings, ApiSettings, BacktestSettings } from './types';
-import { BarChart3, Trash2, Database, AlertTriangle, X } from 'lucide-react';
+import { BarChart3, Trash2, Database, AlertTriangle, X, Upload } from 'lucide-react';
 
 const STORAGE_KEY = 'marketAnalystPro_data_v1';
 
@@ -95,8 +95,10 @@ const App: React.FC = () => {
   
   // Flag to ensure we don't save over existing data before loading it
   const [isSessionLoaded, setIsSessionLoaded] = useState(false);
+  const initialLoadAttemptedRef = useRef(false);
 
   useEffect(() => {
+    let restored = false;
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
@@ -109,6 +111,7 @@ const App: React.FC = () => {
           if (parsed.notificationSettings) setNotificationSettings(parsed.notificationSettings);
           
           setAppState(AppState.DASHBOARD);
+          restored = true;
         }
         
         // Restore Indicators
@@ -152,6 +155,13 @@ const App: React.FC = () => {
       localStorage.removeItem(STORAGE_KEY);
     } finally {
         setIsSessionLoaded(true); // Mark as loaded so we can start saving updates
+    }
+
+    if (!restored) {
+      setTimeout(() => {
+        initialLoadAttemptedRef.current = true;
+        handleLoadFromDb();
+      }, 100);
     }
   }, []);
 
@@ -428,10 +438,19 @@ const App: React.FC = () => {
           <div className="bg-blue-600 p-2 rounded-lg shadow-lg shadow-blue-900/20">
             <BarChart3 className="w-6 h-6 text-white" />
           </div>
-          <div>
+          <div className="flex-1">
             <h1 className="text-xl font-bold tracking-tight text-white">MarketAnalyst Pro</h1>
             <p className="text-xs text-slate-400 font-medium tracking-wider uppercase">Institutional Grade Analytics</p>
           </div>
+          {appState === AppState.DASHBOARD && (
+            <button
+              onClick={resetApp}
+              className="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 hover:border-slate-600 rounded-lg px-4 py-2 text-sm font-medium transition-all cursor-pointer"
+            >
+              <Upload className="w-4 h-4" />
+              Carica / DB
+            </button>
+          )}
         </div>
       </nav>
 

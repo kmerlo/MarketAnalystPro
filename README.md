@@ -69,11 +69,13 @@ Dipendenze: react 19, xlsx, recharts, lightweight-charts, lucide-react.
 
 ## Database SQLite
 
-| File | Contenuto |
-|---|---|
-| `tickersDb.db` | Prezzi storici OHLCV (una tabella per ticker) |
-| `dati_segnali.db` | Segnali importati da Excel |
-| `options_data.db` | Cache catene opzioni (auto-generato) |
+I database vengono creati automaticamente dal codice all'avvio o al primo utilizzo — non serve copiarli quando si sposta l'app su un altro PC.
+
+| File | Contenuto | Ricreazione |
+|---|---|---|
+| `tickersDb.db` | Prezzi storici OHLCV (una tabella per ticker) | Struttura creata da `init_ticker_table()` in `server_yfinance.py:67`; dati scaricati da yfinance via `/update_database` |
+| `dati_segnali.db` | Segnali importati da Excel | DB creato e tabella `segnali_storici` generata da pandas `to_sql` su `/upload_excel` (struttura dipende dal file Excel importato) |
+| `options_data.db` | Cache catene opzioni (non usato dal frontend) | Struttura creata da `init_options_db()` in `server_yfinance.py:32` |
 
 ## Uso
 

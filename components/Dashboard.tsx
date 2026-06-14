@@ -322,13 +322,15 @@ const apiUrl = `http://${apiSettings.ip.trim()}:${apiSettings.port.trim()}${apiS
 
   useEffect(() => {
     if (data.length > 0 && !chartSymbol) {
-      setChartSymbol(data[0].ticker || data[0].title);
+      const idx = data.find(d => d.tag?.toLowerCase() === 'indice') || data[0];
+      setChartSymbol(idx.ticker || idx.title);
     }
   }, [data]);
   
   useEffect(() => {
       if (activeTab === 'detail' && !selectedDetailStockId && data.length > 0) {
-          setSelectedDetailStockId(data[0].id);
+          const idx = data.find(d => d.tag?.toLowerCase() === 'indice') || data[0];
+          setSelectedDetailStockId(idx.id);
       }
   }, [activeTab, selectedDetailStockId, data]);
 
@@ -430,7 +432,8 @@ const apiUrl = `http://${apiSettings.ip.trim()}:${apiSettings.port.trim()}${apiS
               setSelectedStockId(null);
               setSelectedDetailStockId(null);
               if (newData.length > 0) {
-                  setChartSymbol(newData[0].ticker || newData[0].title);
+                  const idx = newData.find(d => d.tag?.toLowerCase() === 'indice') || newData[0];
+                  setChartSymbol(idx.ticker || idx.title);
               }
           }
       } catch (e: any) {
@@ -466,12 +469,16 @@ const apiUrl = `http://${apiSettings.ip.trim()}:${apiSettings.port.trim()}${apiS
 
   const handleShowChart = (symbol: string) => {
     setChartSymbol(symbol);
+    const stock = data.find(s => s.ticker === symbol || s.title === symbol);
+    if (stock) setSelectedDetailStockId(stock.id);
     setActiveTab('chart');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   
   const handleViewDetail = (id: string) => {
       setSelectedDetailStockId(id);
+      const stock = data.find(s => s.id === id);
+      if (stock) setChartSymbol(stock.ticker || stock.title);
       setActiveTab('detail');
       window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -1123,13 +1130,25 @@ const apiUrl = `http://${apiSettings.ip.trim()}:${apiSettings.port.trim()}${apiS
             <LayoutDashboard className="w-4 h-4" /> Overview
         </button>
         <button 
-            onClick={() => setActiveTab('chart')} 
+            onClick={() => {
+                if (selectedDetailStockId) {
+                    const stock = data.find(s => s.id === selectedDetailStockId);
+                    if (stock) setChartSymbol(stock.ticker || stock.title);
+                }
+                setActiveTab('chart');
+            }} 
             className={`px-4 py-2 text-sm font-bold flex items-center gap-2 border-b-2 transition-colors ${activeTab === 'chart' ? 'border-blue-500 text-blue-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
         >
             <LineChart className="w-4 h-4" /> Technical Chart
         </button>
         <button 
-            onClick={() => setActiveTab('detail')} 
+            onClick={() => {
+                if (chartSymbol) {
+                    const stock = data.find(s => s.ticker === chartSymbol || s.title === chartSymbol);
+                    if (stock) setSelectedDetailStockId(stock.id);
+                }
+                setActiveTab('detail');
+            }} 
             className={`px-4 py-2 text-sm font-bold flex items-center gap-2 border-b-2 transition-colors ${activeTab === 'detail' ? 'border-blue-500 text-blue-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
         >
             <Microscope className="w-4 h-4" /> Stock Detail

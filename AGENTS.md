@@ -19,6 +19,9 @@ uv run python server_yfinance.py
 
 # Solo frontend
 npm run dev
+
+# Fetch automatico dati settimanali da italistocks.com
+uv run python scripts/fetch_italiastocks.py
 ```
 
 ## Stack
@@ -81,13 +84,18 @@ Tutti nel file `server_yfinance.py`. La conversione da TA-Lib a pandas_ta è sta
 │   ├── SignalPerformanceModal.tsx # Backtest UI
 │   ├── IndicatorConfigModal.tsx   # Config indicatori
 │   └── ...
+├── scripts/
+│   ├── dev.sh               # Script avvio unico
+│   └── fetch_italiastocks.py # Fetch automatico dati settimanali
+├── logs/                    # Log dello script fetch (cron)
 ├── utils/
 │   ├── parser.ts            # Parsing Excel
 │   ├── finance.ts           # Calcoli posizioni
 │   └── exporter.ts          # Export dati
-├── scripts/dev.sh           # Script avvio unico
+├── ItalianStocks-web_Segnali_template.xlsx  # Template + storico dati
 ├── pyproject.toml            # Dipendenze Python (uv)
 ├── package.json              # Dipendenze Node
+├── AGENTS.md                # Contesto per agenti AI
 └── opencode.json             # Config opencode
 ```
 
@@ -100,6 +108,42 @@ I database sono creati automaticamente dal codice (non serve copiarli su un nuov
 **`dati_segnali.db`**: Tabella `segnali_storici` creata da pandas `to_sql` su `/upload_excel`. La struttura (colonne) dipende dal file Excel importato. I segnali vengono importati da Excel tramite `/upload_excel`.
 
 **`options_data.db`**: Tabella `options_chains` creata da `init_options_db()` (`server_yfinance.py:32`). Non usato dal frontend (dead code).
+
+## Fetch automatico dati settimanali (`scripts/fetch_italiastocks.py`)
+
+Lo script automatizza il caricamento dei dati della tabella settimanale dal sito **italiastocks.com**:
+
+**Sorgente dati**: `https://www.italiastocks.com/wp-content/uploads/forecaster/ops_ita_mib.html`
+— file HTML statico pubblico (nessun JavaScript/login richiesto).
+
+**Cosa fa**:
+1. Calcola l'ultimo venerdì (data target)
+2. Controlla se i dati per quella data esistono già in `dati_segnali.db`
+3. Se già presenti → esce immediatamente (idempotente)
+4. Se non presenti → scarica la tabella, la parsifica, aggiorna il file Excel (`ItalianStocks-web_Segnali_template.xlsx`) creando un nuovo sheet `YYYY-MM-DD`, e fa upload al backend Flask via `POST /upload_excel`
+
+**Mapping colonne** (HTML → Excel):
+| HTML (indice) | Excel | Note |
+|---|---|---|
+| 0 Titolo | C Titolo | Nome azione |
+| 2 Rating DN | E Rating DN | Quadratini neri (rischio) |
+| 3 Rating UP | F Rating UP | Quadratini neri (opportunità) |
+| 4 YtD% | G YtD% | Float |
+| 5 Trend Tattico | H Trend Tattico | Segnale operativo |
+| 6 Win/Loss | I Win/Loss | Formato "69/31" |
+| 8 Trend e operatività | K Trend e operatività | Fase di mercato |
+| 9 Last | L Last | Float |
+| 10 Data | M Data | Datetime |
+
+**Colonne A/B generate**: A (Ticker Yahoo) ricavato dallo sheet `info` del template Excel (mapping Titolo→Ticker). B (Tag) = `"indice"` per `FTSEMIB40`, altrimenti vuoto.
+
+**Crontab** (già configurato):
+```
+30 8 * * * cd /home/roberto/Documents/progetti/ItalianStocks && uv run python3 scripts/fetch_italiastocks.py >> logs/fetch_italiastocks.log 2>&1
+```
+Eseguito ogni giorno alle 8:30. Ricontrolla ogni giorno finché il dato del venerdì non viene trovato. Log in `logs/fetch_italiastocks.log`.
+
+**Dipendenze**: `openpyxl`, `requests` (già presenti nelle dipendenze del progetto).
 
 ## API Settings (frontend)
 
@@ -116,4 +160,6 @@ Non usato nel frontend — fa parte del sistema di slash command di Claude Code 
 - Tutte le `https://` nelle API calls frontend sono state convertite a `http://` per sviluppo locale.
 - `app.py` e `server.py` sono stati rimossi (erano artefatti di AI Studio).
 - `lightweight-charts@5.0.0` è una pre-release — da monitorare aggiornamenti.
-- Il file Excel `ItalianStocks-web_Segnali_template.xlsx` è il template di importazione.
+- Il file Excel `ItalianStocks-web_Segnali_template.xlsx` è il template di importazione. Lo sheet `info` contiene il mapping Titolo→Ticker Yahoo.
+- Lo script `scripts/fetch_italiastocks.py` non richiede Selenium/Playwright — i dati vengono da un HTML statico pubblico.
+- Il crontab è già impostato con `crontab -e` per esecuzione giornaliera alle 8:30.

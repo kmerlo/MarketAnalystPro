@@ -43,6 +43,10 @@ uv.lock
 options_data.db
 tickersDb.db
 
+# Backup/editor temp files
+* (copy).*
+*.sqbpro
+
 # OS
 .DS_Store
 Thumbs.db

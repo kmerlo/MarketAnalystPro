@@ -41,6 +41,7 @@ uv.lock
 
 # Auto-generated runtime DBs
 options_data.db
+tickersDb.db
 
 # OS
 .DS_Store

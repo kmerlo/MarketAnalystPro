@@ -153,6 +153,10 @@ Il frontend usa `apiSettings` (tipo `ApiSettings`) per connettersi al backend co
 
 Non usato nel frontend — fa parte del sistema di slash command di Claude Code (skills).
 
+## Convenzioni cartella test
+
+Tutti i file creati per eseguire test, risolvere bug, o testare parti di una soluzione (script temporanei, notebook, esperimenti, prove) vanno inseriti nella cartella `test/` alla radice del progetto. Questo mantiene la cartella principale ordinata e separa il codice di produzione dal codice di testing/sperimentazione.
+
 ## Note per agenti
 
 - Il backend è **monolitico** (1 file). Eventuali refactor futuri potrebbero separare routes/indicators/db.
